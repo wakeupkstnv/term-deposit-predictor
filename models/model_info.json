@@ -1,0 +1,132 @@
+{
+  "metrics": {
+    "model": "Decision Tree (max_depth=None, min_samples_leaf=5)",
+    "accuracy": 0.871,
+    "precision_yes": 0.423,
+    "recall_yes": 0.293,
+    "f1_yes": 0.346,
+    "roc_auc": 0.681,
+    "base_rate_yes": 0.117
+  },
+  "schema": {
+    "columns": [
+      "age",
+      "job",
+      "marital",
+      "education",
+      "default",
+      "balance",
+      "housing",
+      "loan",
+      "contact",
+      "day",
+      "month",
+      "campaign",
+      "pdays",
+      "previous",
+      "poutcome",
+      "was_previously_contacted"
+    ],
+    "categories": {
+      "job": [
+        "admin.",
+        "blue-collar",
+        "entrepreneur",
+        "housemaid",
+        "management",
+        "retired",
+        "self-employed",
+        "services",
+        "student",
+        "technician",
+        "unemployed",
+        "unknown"
+      ],
+      "marital": [
+        "divorced",
+        "married",
+        "single"
+      ],
+      "education": [
+        "primary",
+        "secondary",
+        "tertiary",
+        "unknown"
+      ],
+      "default": [
+        "no",
+        "yes"
+      ],
+      "housing": [
+        "no",
+        "yes"
+      ],
+      "loan": [
+        "no",
+        "yes"
+      ],
+      "contact": [
+        "cellular",
+        "telephone",
+        "unknown"
+      ],
+      "month": [
+        "apr",
+        "aug",
+        "dec",
+        "feb",
+        "jan",
+        "jul",
+        "jun",
+        "mar",
+        "may",
+        "nov",
+        "oct",
+        "sep"
+      ],
+      "poutcome": [
+        "failure",
+        "other",
+        "success",
+        "unknown"
+      ]
+    },
+    "numeric": {
+      "age": {
+        "min": 18,
+        "max": 95,
+        "median": 39
+      },
+      "balance": {
+        "min": -8019,
+        "max": 102127,
+        "median": 448
+      },
+      "day": {
+        "min": 1,
+        "max": 31,
+        "median": 16
+      },
+      "campaign": {
+        "min": 1,
+        "max": 63,
+        "median": 2
+      },
+      "pdays": {
+        "min": -1,
+        "max": 871,
+        "median": -1
+      },
+      "previous": {
+        "min": 0,
+        "max": 275,
+        "median": 0
+      },
+      "was_previously_contacted": {
+        "min": 0,
+        "max": 1,
+        "median": 0
+      }
+    }
+  }
+}

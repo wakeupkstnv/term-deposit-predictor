@@ -1,0 +1,23 @@
+[project]
+name = "term-deposit-predictor"
+version = "0.1.0"
+description = "Streamlit app that predicts whether a bank client will subscribe to a term deposit"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+# Pinned: model.joblib must be loaded with the same scikit-learn it was saved with
+dependencies = [
+    "streamlit==1.68.0",
+    "scikit-learn==1.10.0",
+    "pandas==3.1.2",
+    "numpy==2.5.5",
+    "joblib==1.6.0",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
