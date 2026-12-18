@@ -20,7 +20,7 @@ uv run streamlit run app.py
 The app only loads the saved model. To rebuild it from the data:
 
 ```bash
-uv run scripts/train.py
+uv run python -m predictor.train
 ```
 
 ## Tests
@@ -32,12 +32,18 @@ uv run pytest
 ## Project layout
 
 ```
-app.py                 Streamlit app (entry point)
-scripts/train.py       trains the model and saves it
-models/                model.joblib + model_info.json (metrics and input options)
-data/                  bank-full.csv
-tests/                 smoke tests for the app
-.streamlit/config.toml theme
+app.py                   Streamlit entry point: title and three tabs
+predictor/
+  data.py                paths, data loading, features and the train/test split
+  train.py               trains the model and saves it
+  store.py               cached loaders shared by the tabs
+  tabs/predict.py        tab 1: enter a client, get a prediction
+  tabs/charts.py         tab 2: charts from our EDA and the model
+  tabs/game.py           tab 3: guess the answer and compare with the model
+models/                  model.joblib + model_info.json (metrics and input options)
+data/                    bank-full.csv
+tests/                   smoke tests for the app
+.streamlit/config.toml   theme
 pyproject.toml, uv.lock  pinned dependencies
 ```
 

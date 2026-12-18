@@ -1,4 +1,4 @@
-"""Smoke tests: the app starts, loads the saved model and predicts."""
+"""Smoke tests: the app starts, loads the saved model, predicts and plays the game."""
 
 from pathlib import Path
 
@@ -13,10 +13,15 @@ def run_app() -> AppTest:
     return at
 
 
-def prediction(at: AppTest) -> str:
-    at.button(key="predict").click().run()
+def click(at: AppTest, key: str) -> AppTest:
+    at.button(key=key).click().run()
     assert not at.exception
-    cards = [m.value for m in at.markdown if "Prediction" in m.value]
+    return at
+
+
+def prediction(at: AppTest) -> str:
+    click(at, "predict")
+    cards = [m.value for m in at.markdown if "Chance of subscribing" in m.value]
     assert len(cards) == 1
     return cards[0]
 
@@ -41,3 +46,27 @@ def test_history_fields_survive_being_hidden():
     example_button(at, "Returning customer").click().run()
     example_button(at, "Typical client").click().run()
     assert "Will not subscribe" in prediction(at)
+
+
+def test_all_three_tabs_render():
+    at = run_app()
+    assert [t.label for t in at.tabs] == ["Predict", "Our data", "Guess game"]
+    assert len(at.get("vega_lite_chart")) == 7
+
+
+def test_game_round_updates_score_and_moves_on():
+    at = run_app()
+    first = at.session_state.game_client
+    click(at, "guess_yes")
+    assert at.session_state.game_rounds == 1
+    assert at.session_state.game_you in (0, 1)
+    assert any("this client" in m.value for m in at.markdown)
+
+    click(at, "game_next")
+    assert at.session_state.game_guess is None
+    assert at.session_state.game_rounds == 1
+
+    click(at, "guess_no")
+    click(at, "game_reset")
+    assert at.session_state.game_rounds == 0
+    assert first is not None
