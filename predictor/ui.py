@@ -165,8 +165,8 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
 .statue figcaption {
   position: absolute; transform: translateX(-50%); white-space: nowrap; text-align: center;
   font: 700 11px/1.2 'Satoshi', 'Inter', sans-serif; letter-spacing: .3em; text-transform: uppercase;
-  color: rgba(38,36,32,.88); mix-blend-mode: multiply;
-  text-shadow: 0 1px 0 rgba(255,255,255,.45), 0 -1px 0 rgba(0,0,0,.35);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.65), 0 0 8px rgba(0,0,0,.35);
 }
 .statue.l figcaption { left: 42%; bottom: 8%; }
 .statue.r figcaption { left: 38%; bottom: 14.5%; }
