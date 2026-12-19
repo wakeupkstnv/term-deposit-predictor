@@ -152,13 +152,14 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
   position: fixed; inset: 0; z-index: -1; pointer-events: none;
   --edge: calc((100vw - 1160px) / 2 + 80px);   /* where the content starts */
   --hl: min(68vh, 760px);                        /* left statue height */
-  --hr: calc(var(--hl) * 1.11);                  /* right one: same body height */
+  --hr: calc(var(--hl) * 1.12);                  /* right one: same body height */
   --reach: 30px;                                 /* how far the hands cover content */
 }
-.statue { position: absolute; bottom: 0; margin: 0; filter: drop-shadow(0 30px 40px rgba(0,0,0,.18)); }
-.statue img { height: 100%; width: auto; display: block; }
+.statue { position: absolute; bottom: -2vh; margin: 0; filter: drop-shadow(0 30px 40px rgba(0,0,0,.18)); }
+.statue img { height: 100%; width: auto; max-width: none !important; display: block; }
+.statue { width: max-content; }
 .statue.l { height: var(--hl); transform-origin: 30% 100%;
-  left: calc(var(--edge) + 34px - var(--hl) * 0.738 * 0.78); }
+  left: calc(var(--edge) + 34px - var(--hl) * 0.768 * 0.78); }
 .statue.r { height: var(--hr); transform-origin: 70% 100%;
   left: calc(100vw - var(--edge) - 34px - var(--hr) * 0.631 * 0.05); }
 .statue figcaption {
@@ -167,7 +168,7 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
   color: rgba(38,36,32,.88); mix-blend-mode: multiply;
   text-shadow: 0 1px 0 rgba(255,255,255,.45), 0 -1px 0 rgba(0,0,0,.35);
 }
-.statue.l figcaption { left: 56%; bottom: 10.5%; }
+.statue.l figcaption { left: 42%; bottom: 8%; }
 .statue.r figcaption { left: 38%; bottom: 14.5%; }
 .statue.l { transform: translateX(-7vw) scale(.9); }
 .statue.r { transform: translateX(7vw) scale(.9); }
@@ -180,8 +181,13 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
   @supports (animation-timeline: scroll()) {
     .statue.l { animation: near-l linear both; animation-timeline: --page; }
     .statue.r { animation: near-r linear both; animation-timeline: --page; }
-    @keyframes near-l { from { transform: translateX(-7vw) scale(.9); } to { transform: none; } }
-    @keyframes near-r { from { transform: translateX(7vw) scale(.9); } to { transform: none; } }
+    @keyframes near-l { from { transform: translateX(-7vw) scale(.9); opacity: .4; } to { transform: none; opacity: 1; } }
+    @keyframes near-r { from { transform: translateX(7vw) scale(.9); opacity: .4; } to { transform: none; opacity: 1; } }
+    /* hands layer fades in from nothing, so the overlap with the back layer never shows */
+    .statues.front .statue.l { animation-name: near-lf; }
+    .statues.front .statue.r { animation-name: near-rf; }
+    @keyframes near-lf { from { transform: translateX(-7vw) scale(.9); opacity: 0; } 60% { opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes near-rf { from { transform: translateX(7vw) scale(.9); opacity: 0; } 60% { opacity: 0; } to { transform: none; opacity: 1; } }
   }
 }
 @media (max-width: 1200px) { .statues { display: none; } }
