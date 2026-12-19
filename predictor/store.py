@@ -11,6 +11,8 @@ from predictor.data import INFO_PATH, MODEL_PATH, load_raw
 TEAL = "#0F766E"
 RED = "#B42318"
 GREY = "#94A3B8"
+INK = "#0B1F1D"
+MUTED = "#5B6B68"
 
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun",
           "jul", "aug", "sep", "oct", "nov", "dec"]

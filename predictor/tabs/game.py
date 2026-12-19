@@ -9,6 +9,7 @@ import streamlit as st
 from predictor.data import make_features, split
 from predictor.store import (MONTH_NAMES, RED, TEAL, load_dataset, load_model,
                              pretty)
+from predictor.ui import kpi
 
 ANSWER = {0: "did not subscribe", 1: "subscribed"}
 GUESS = {0: "Won't subscribe", 1: "Will subscribe"}
@@ -81,9 +82,12 @@ def client_card(c: pd.Series) -> str:
         for label, value in client_facts(c)
     )
     return (
-        '<div style="background:#F1F5F4;border-radius:12px;padding:1.25rem 1.5rem;'
-        'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));'
-        f'gap:1rem 1.25rem;margin-bottom:1rem">{cells}</div>'
+        '<div style="background:#FFFFFF;border:1px solid #E3EAE8;border-radius:18px;'
+        'padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(11,31,29,.06)">'
+        '<div style="font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;color:#0F766E;'
+        'font-weight:700;margin-bottom:0.8rem">Client file</div>'
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));'
+        f'gap:1rem 1.25rem">{cells}</div></div>'
     )
 
 
@@ -94,8 +98,8 @@ def reveal_card(c: pd.Series, guessed: int) -> str:
     return (
         f'<div style="background:{tint};border-left:6px solid {color};border-radius:12px;'
         'padding:1.25rem 1.5rem;margin:0.5rem 0 1rem">'
-        f'<div style="font-size:1.6rem;font-weight:700;color:{color}">'
-        f'{"Correct" if right else "Wrong"}: this client {ANSWER[c["actual"]]}</div>'
+        f'<div aria-live="polite" style="font-size:1.6rem;font-weight:800;color:{color}">'
+        f'{"✓ Correct" if right else "✗ Wrong"}: this client {ANSWER[c["actual"]]}</div>'
         f'<div style="color:#33423F;margin-top:0.4rem">You said: <b>{GUESS[guessed]}</b></div>'
         f'<div style="color:#33423F">The model said: <b>{GUESS[c["model"]]}</b> '
         f'({"correct" if model_right else "wrong"})</div>'
@@ -108,6 +112,7 @@ def render() -> None:
     if "game_client" not in s:
         reset()
 
+    st.markdown("### Can you beat the model?")
     st.write(
         "Read a real client's details and guess whether they subscribed. Then see "
         "what the model answered for the same client."
@@ -119,11 +124,17 @@ def render() -> None:
 
     rounds = s.game_rounds
     m1, m2, m3 = st.columns(3)
-    m1.metric("Rounds played", rounds)
-    m2.metric("You", f"{s.game_you} / {rounds}", f"{s.game_you / rounds:.0%}" if rounds else None,
-              delta_color="off")
-    m3.metric("Model", f"{s.game_model} / {rounds}",
-              f"{s.game_model / rounds:.0%}" if rounds else None, delta_color="off")
+    kpi(m1, "Rounds played", str(rounds), "clients from the test set")
+    kpi(m2, "You", f"{s.game_you} / {rounds}",
+        f"{s.game_you / rounds:.0%} correct" if rounds else "make your first guess")
+    kpi(m3, "Model", f"{s.game_model} / {rounds}",
+        f"{s.game_model / rounds:.0%} correct" if rounds else "waiting for you")
+    if rounds:
+        lead = s.game_you - s.game_model
+        verdict = ("You are ahead of the model" if lead > 0 else
+                   "The model is ahead" if lead < 0 else "It's a tie")
+        st.caption(f"**{verdict}** after {rounds} round{'s' if rounds != 1 else ''}.")
+    st.write("")
 
     client = client_pool().loc[s.game_client]
     st.markdown(client_card(client), unsafe_allow_html=True)
@@ -131,8 +142,9 @@ def render() -> None:
     if s.game_guess is None:
         yes, no = st.columns(2)
         yes.button(GUESS[1], on_click=guess, args=(1,), type="primary",
-                   width="stretch", key="guess_yes")
-        no.button(GUESS[0], on_click=guess, args=(0,), width="stretch", key="guess_no")
+                   width="stretch", key="guess_yes", icon=":material/thumb_up:")
+        no.button(GUESS[0], on_click=guess, args=(0,), width="stretch", key="guess_no",
+                  icon=":material/thumb_down:")
     else:
         st.markdown(reveal_card(client, s.game_guess), unsafe_allow_html=True)
         nxt, rst = st.columns([3, 1])

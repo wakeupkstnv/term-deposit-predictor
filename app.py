@@ -5,15 +5,14 @@ Run locally:  uv run streamlit run app.py
 
 import streamlit as st
 
+from predictor.store import load_dataset, load_info
 from predictor.tabs import charts, game, predict
+from predictor.ui import hero, inject_css
 
-st.set_page_config(page_title="Term Deposit Predictor", page_icon="🏦", layout="centered")
+st.set_page_config(page_title="Term Deposit Predictor", page_icon="🏦", layout="wide")
 
-st.title("🏦 Term Deposit Predictor")
-st.write(
-    "Enter a bank client's details to predict whether they will **subscribe to a "
-    "term deposit** if the bank calls them. Trained on 45,211 past marketing calls."
-)
+inject_css()
+hero(load_info()["metrics"], len(load_dataset()))
 
 tab_predict, tab_charts, tab_game = st.tabs(["Predict", "Our data", "Guess game"])
 

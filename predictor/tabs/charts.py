@@ -5,8 +5,9 @@ import pandas as pd
 import streamlit as st
 
 from predictor.store import GREY, TEAL, load_dataset, load_model, pretty
+from predictor.ui import kpi
 
-HEIGHT = 300
+HEIGHT = 260
 YES_NO_COLOURS = alt.Scale(domain=["No", "Yes"], range=[GREY, TEAL])
 
 
@@ -73,19 +74,27 @@ def feature_importances(top: int = 10) -> pd.DataFrame:
 
 def section(title: str, chart: alt.Chart, takeaway: str) -> None:
     with st.container(border=True):
-        st.subheader(title)
+        st.markdown(f"##### {title}")
         st.altair_chart(chart, width="stretch")
         st.caption(takeaway)
 
 
 def render() -> None:
-    st.write(
-        "What we found in the data before modelling: 45,211 calls from a "
-        "Portuguese bank's marketing campaigns."
-    )
+    st.markdown("### What 45,211 calls tell us")
+    st.caption("Exploratory analysis of a Portuguese bank's marketing campaigns, done "
+               "before modelling, plus what the trained tree relies on.")
+    df = load_dataset()
+    k1, k2, k3, k4 = st.columns(4)
+    kpi(k1, "Calls", f"{len(df):,}", "May 2008 to Nov 2010")
+    kpi(k2, "Said yes", f"{(df['y'] == 'yes').mean():.1%}", "strong class imbalance")
+    kpi(k3, "Median age", f"{int(df['age'].median())}", "years")
+    repeat = subscription_rate("poutcome").set_index("poutcome").loc["Success", "rate"]
+    kpi(k4, "Previous success", f"{repeat:.0%}", "subscribe again")
+    st.write("")
 
+    items: list[tuple[str, alt.Chart, str]] = []
     counts = target_counts()
-    section(
+    items.append((
         "Few clients say yes",
         alt.Chart(counts).mark_bar(cornerRadiusEnd=4).encode(
             x=alt.X("subscribed:N", title="Subscribed to a term deposit",
@@ -97,9 +106,9 @@ def render() -> None:
         ).properties(height=HEIGHT),
         "Only 11.7% of clients subscribed. A model that always answers 'no' is "
         "right 88.3% of the time, so accuracy alone says little.",
-    )
+    ))
 
-    section(
+    items.append((
         "Most clients are 30 to 49 years old",
         alt.Chart(age_groups()).mark_bar(color=TEAL, cornerRadiusEnd=4).encode(
             x=alt.X("age:N", title="Age", sort=None, axis=alt.Axis(labelAngle=0)),
@@ -108,10 +117,10 @@ def render() -> None:
         ).properties(height=HEIGHT),
         "The model has many examples of clients aged 30 to 49 and far fewer of "
         "clients over 60.",
-    )
+    ))
 
     jobs = subscription_rate("job")
-    section(
+    items.append((
         "Students and retired clients subscribe most often",
         alt.Chart(jobs).mark_bar(color=TEAL, cornerRadiusEnd=4).encode(
             x=alt.X("rate:Q", title="Subscribed", axis=alt.Axis(format="%")),
@@ -121,10 +130,10 @@ def render() -> None:
         ).properties(height=360),
         "About 29% of students and 23% of retired clients subscribed, against "
         "about 7% of blue-collar workers.",
-    )
+    ))
 
     outcomes = subscription_rate("poutcome")
-    section(
+    items.append((
         "A previous success is the strongest signal",
         alt.Chart(outcomes).mark_bar(color=TEAL, cornerRadiusEnd=4).encode(
             x=alt.X("poutcome:N", title="Result of the previous campaign", sort="-y",
@@ -135,7 +144,7 @@ def render() -> None:
         ).properties(height=HEIGHT),
         "About 65% of clients who bought last time subscribed again, against "
         "about 13% of those who refused.",
-    )
+    ))
 
     base = alt.Chart(balance_boxes()).encode(
         x=alt.X("subscribed:N", title="Subscribed to a term deposit",
@@ -143,7 +152,7 @@ def render() -> None:
         tooltip=["subscribed", alt.Tooltip("q1:Q", format=",.0f"),
                  alt.Tooltip("median:Q", format=",.0f"), alt.Tooltip("q3:Q", format=",.0f")],
     )
-    section(
+    items.append((
         "Subscribers hold slightly higher balances",
         (
             base.mark_rule(color="#33423F").encode(
@@ -155,14 +164,14 @@ def render() -> None:
         ).properties(height=HEIGHT),
         "The median balance is about 700 for subscribers and about 400 for the "
         "rest, but the boxes overlap: balance alone does not separate them.",
-    )
+    ))
 
     corr = correlations()
     heat = alt.Chart(corr).encode(
-        x=alt.X("a:N", title=None, sort=None, axis=alt.Axis(labelAngle=-40)),
+        x=alt.X("a:N", title=None, sort=None, axis=alt.Axis(labelAngle=-40, labelOverlap=False)),
         y=alt.Y("b:N", title=None, sort=None),
     )
-    section(
+    items.append((
         "Numeric features are almost independent",
         (
             heat.mark_rect().encode(
@@ -175,15 +184,22 @@ def render() -> None:
         ).properties(height=380),
         "The strongest link is between pdays and previous (0.45): both describe "
         "past contacts. Everything else is weak.",
-    )
+    ))
 
-    section(
+    items.append((
         "What the model relies on",
         alt.Chart(feature_importances()).mark_bar(color=TEAL, cornerRadiusEnd=4).encode(
             x=alt.X("importance:Q", title="Importance in the decision tree"),
-            y=alt.Y("feature:N", title=None, sort="-x"),
+            y=alt.Y("feature:N", title=None, sort="-x", axis=alt.Axis(labelLimit=220)),
             tooltip=["feature", alt.Tooltip("importance:Q", format=".3f")],
         ).properties(height=340),
         "Balance, a previous success, age and day carry most of the tree's "
         "decisions. Day of the month ranking this high is a sign of overfitting.",
-    )
+    ))
+
+    for start in range(0, len(items), 2):
+        chunk = items[start:start + 2]
+        cols = st.columns(2, gap="medium") if len(chunk) == 2 else [st.container()]
+        for col, item in zip(cols, chunk):
+            with col:
+                section(*item)
