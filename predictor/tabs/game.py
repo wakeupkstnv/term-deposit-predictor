@@ -7,7 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from predictor.data import make_features, split
-from predictor.store import (MONTH_NAMES, RED, TEAL, load_dataset, load_model,
+from predictor.store import (MINT, MONTH_NAMES, RED, load_dataset, load_model,
                              pretty)
 from predictor.ui import kpi
 
@@ -77,15 +77,15 @@ def client_facts(c: pd.Series) -> list[tuple[str, str]]:
 def client_card(c: pd.Series) -> str:
     cells = "".join(
         '<div><div style="font-size:0.75rem;letter-spacing:0.05em;text-transform:uppercase;'
-        f'color:#4B5B58">{escape(label)}</div>'
-        f'<div style="font-size:1.05rem;font-weight:600;color:#12211F">{escape(value)}</div></div>'
+        f'color:#6E6E75">{escape(label)}</div>'
+        f'<div style="font-size:1.05rem;font-weight:600;color:#1D1D1F">{escape(value)}</div></div>'
         for label, value in client_facts(c)
     )
     return (
-        '<div style="background:#FFFFFF;border:1px solid #E3EAE8;border-radius:18px;'
-        'padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(11,31,29,.06)">'
-        '<div style="font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;color:#0F766E;'
-        'font-weight:700;margin-bottom:0.8rem">Client file</div>'
+        '<div style="background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.08);border-radius:22px;'
+        'padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)">'
+        '<div style="font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;color:#6E6E75;'
+        'font-weight:600;margin-bottom:0.8rem">Client file</div>'
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));'
         f'gap:1rem 1.25rem">{cells}</div></div>'
     )
@@ -94,14 +94,14 @@ def client_card(c: pd.Series) -> str:
 def reveal_card(c: pd.Series, guessed: int) -> str:
     right = guessed == c["actual"]
     model_right = c["model"] == c["actual"]
-    color, tint = (TEAL, "#E7F6F3") if right else (RED, "#FDEEEC")
+    color, tint = (MINT, "#EAF5EF") if right else (RED, "#FBECEC")
     return (
-        f'<div style="background:{tint};border-left:6px solid {color};border-radius:12px;'
+        f'<div class="reveal" style="background:{tint};border:1px solid {color}33;border-radius:20px;'
         'padding:1.25rem 1.5rem;margin:0.5rem 0 1rem">'
         f'<div aria-live="polite" style="font-size:1.6rem;font-weight:800;color:{color}">'
         f'{"✓ Correct" if right else "✗ Wrong"}: this client {ANSWER[c["actual"]]}</div>'
-        f'<div style="color:#33423F;margin-top:0.4rem">You said: <b>{GUESS[guessed]}</b></div>'
-        f'<div style="color:#33423F">The model said: <b>{GUESS[c["model"]]}</b> '
+        f'<div style="color:#3A3A3F;margin-top:0.4rem">You said: <b>{GUESS[guessed]}</b></div>'
+        f'<div style="color:#3A3A3F">The model said: <b>{GUESS[c["model"]]}</b> '
         f'({"correct" if model_right else "wrong"})</div>'
         '</div>'
     )

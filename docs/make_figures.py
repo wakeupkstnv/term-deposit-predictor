@@ -13,7 +13,7 @@ from predictor.data import MODEL_PATH, ROOT, load_raw, make_features, split
 
 OUT = ROOT / "docs" / "figures"
 INK, MUTED, TEAL, TEAL_2, GREY, RED, SOFT = (
-    "#0B1F1D", "#5B6B68", "#0F766E", "#5EC4B6", "#CBD5D3", "#B42318", "#F4F8F7")
+    "#1D1D1F", "#6E6E75", "#114681", "#5B8FD0", "#D1D1D6", "#A11212", "#F2F2F4")
 
 plt.rcParams.update({
     "font.family": "Inter" if any(f.name == "Inter" for f in font_manager.fontManager.ttflist)
@@ -97,7 +97,7 @@ def model_vs_baseline(y_test, y_pred) -> None:
 def confusion(y_test, y_pred) -> None:
     cm = confusion_matrix(y_test, y_pred)
     labels = [["True no", "False yes"], ["Missed yes", "True yes"]]
-    fills = [[SOFT, "#FDECEA"], ["#FDECEA", "#D9F2EE"]]
+    fills = [[SOFT, "#FBECEC"], ["#FBECEC", "#E3ECF7"]]
     fig, ax = plt.subplots(figsize=(5.6, 4.6))
     title(fig, "Where the tree is right and wrong", "Test set confusion matrix")
     for i in range(2):

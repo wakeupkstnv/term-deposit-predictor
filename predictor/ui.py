@@ -1,4 +1,8 @@
-"""Shared look of the app: global CSS, the hero banner and small HTML pieces."""
+"""Shared look of the app: global CSS, the hero and small HTML pieces.
+
+The style follows a calm "paper" look: light grey page, near-black ink, white glass
+cards, black pill buttons, a large display headline and soft halftone colour blobs.
+"""
 
 import math
 from html import escape
@@ -9,88 +13,142 @@ from predictor.store import INK, MUTED
 
 CSS = """
 <style>
+@import url('https://api.fontshare.com/v2/css?f[]=satoshi@500,700,900&display=swap');
 :root {
-  --ink: #0B1F1D; --muted: #5B6B68; --teal: #0F766E; --teal-2: #14B8A6;
-  --red: #B42318; --line: #E3EAE8; --soft: #F4F8F7;
+  --paper: #F2F2F4; --paper-2: #FBFBFC; --ink: #1D1D1F; --ink-2: #3A3A3F; --muted: #6E6E75;
+  --hair: rgba(0,0,0,.08); --mint: #00663F; --coral: #A11212; --brand: #114681;
+  --drop: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+  --drop-hover: 0 1px 3px rgba(0,0,0,.05), 0 12px 32px rgba(0,0,0,.10);
+  --display: 'Satoshi', 'Inter', system-ui, sans-serif;
+  --ease: cubic-bezier(.22,1,.36,1);
 }
-.block-container { max-width: 1180px; padding-top: 2.2rem; padding-bottom: 4rem; }
-[data-testid="stHeader"] { background: transparent; }
-h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
-[data-testid="stMetricValue"], .num { font-variant-numeric: tabular-nums; }
 
-/* Tabs: pill style */
+/* Halftone colour blobs behind everything */
+.stApp { background: var(--paper); }
+.blobs { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.blob {
+  position: absolute; width: 46vw; height: 46vw; border-radius: 50%;
+  background-image: radial-gradient(circle, var(--c) 1.25px, transparent 1.75px);
+  background-size: 9px 9px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 0%, rgba(0,0,0,.35) 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 0%, rgba(0,0,0,.35) 55%, transparent 100%);
+  opacity: .55;
+}
+.blob.b1 { --c: #E83EA0; left: 27vw; top: -22vw; }
+.blob.b2 { --c: #4078F0; left: -18vw; top: 12vh; }
+.blob.b3 { --c: #FA6E3C; right: -18vw; top: 18vh; }
+.blob.b4 { --c: #28B478; left: 2vw; bottom: -26vw; }
+.blob.b5 { --c: #3CB4D8; right: 4vw; bottom: -30vw; }
+[data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent; }
+[data-testid="stHeader"] { background: transparent; }
+.block-container { max-width: 1160px; padding-top: 2.5rem; padding-bottom: 4rem; position: relative; z-index: 1; }
+
+h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !important;
+  letter-spacing: -0.02em; text-wrap: balance; color: var(--ink); }
+[data-testid="stMetricValue"], .num { font-variant-numeric: tabular-nums; }
+.hero code, .reveal code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em;
+  background: rgba(0,0,0,.05); border: 1px solid var(--hair); border-radius: 7px;
+  padding: .05em .4em; color: var(--ink);
+}
+
+/* Hero */
+.hero { text-align: center; padding: 2.2rem 0 1.6rem; }
+.hero .pill {
+  display: inline-flex; gap: .5rem; align-items: center; font-size: .82rem; color: var(--ink-2);
+  background: rgba(255,255,255,.75); border: 1px solid var(--hair); border-radius: 999px;
+  padding: .3rem .8rem; box-shadow: var(--drop); backdrop-filter: saturate(180%) blur(12px);
+}
+.hero .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); display: inline-block; }
+.hero h1 {
+  font-family: var(--display) !important; font-weight: 500 !important; font-size: clamp(2.6rem, 7vw, 5.4rem);
+  line-height: 1.0; letter-spacing: -0.045em; margin: 1.1rem 0 1rem; padding: 0; color: var(--ink);
+}
+.hero h1, .hero h1 span { color: var(--ink) !important; }
+.hero h1 span span { color: #8A8A91 !important; }
+.hero [data-testid="stHeaderActionElements"] { display: none; }
+[data-testid="stTabs"] [role="tablist"] > div:not([role="tab"]) { display: none !important; }
+.hero p { color: var(--ink-2); font-size: 1.15rem; line-height: 1.6; max-width: 640px; margin: 0 auto; }
+.hero .stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 2.4rem; margin-top: 1.8rem; }
+.hero .stat b { display: block; font-family: var(--display); font-size: 1.7rem; font-weight: 700;
+  color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.hero .stat span { font-size: .82rem; color: var(--muted); }
+
+/* Tabs as a segmented control */
 [data-testid="stTabs"] [role="tablist"] {
-  gap: 0.4rem; border-bottom: none; background: var(--soft);
-  padding: 0.35rem; border-radius: 14px; width: fit-content;
+  gap: .25rem; border: 1px solid var(--hair); background: rgba(255,255,255,.6);
+  padding: .3rem; border-radius: 999px; width: fit-content; margin: 0 auto 1.4rem;
+  backdrop-filter: saturate(180%) blur(12px);
 }
 [data-testid="stTabs"] [role="tab"] {
-  padding: 0.45rem 1.1rem; border-radius: 10px; height: auto;
-  transition: background-color .15s ease, color .15s ease;
+  padding: .5rem 1.25rem; border-radius: 999px; height: auto;
+  transition: background-color .2s var(--ease), color .2s var(--ease);
 }
-[data-testid="stTabs"] [role="tab"] p { font-weight: 600; font-size: 0.98rem; }
-[data-testid="stTabs"] [role="tab"][aria-selected="true"] {
-  background: #FFFFFF; box-shadow: 0 1px 3px rgba(11,31,29,.12);
-}
-[data-testid="stTabs"] [role="tab"]:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] { display: none; }
+[data-testid="stTabs"] [role="tab"] p { font-weight: 600; font-size: .98rem; color: var(--ink-2); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: var(--ink); }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] p { color: #F5F5F7; }
+[data-testid="stTabs"] [role="tab"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+[data-baseweb="tab-highlight"], [data-baseweb="tab-border"], [data-testid="stTabs"] [role="tablist"] + div:empty { display: none; }
+[data-testid="stTabs"] [role="tab"], [data-testid="stTabs"] [role="tab"]::after, [data-testid="stTabs"] [role="tab"]::before { border-bottom: 0 !important; box-shadow: none !important; background-image: none; }
+[data-testid="stTabs"] [role="tab"]::after { display: none !important; }
 
-/* Bordered containers become soft cards */
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
-  border-radius: 16px;
+/* Cards */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background: rgba(255,255,255,.82); border: 1px solid var(--hair) !important;
+  border-radius: 22px !important; box-shadow: var(--drop);
+  backdrop-filter: saturate(180%) blur(14px);
 }
 .st-key-result_panel {
-  position: sticky; top: 1rem; background: var(--soft); border-radius: 18px;
-  padding: 1.25rem 1.25rem 1rem; border: 1px solid var(--line);
+  position: sticky; top: 1rem; background: rgba(255,255,255,.88); border-radius: 24px;
+  padding: 1.4rem 1.4rem 1.1rem; border: 1px solid var(--hair); box-shadow: var(--drop);
+  backdrop-filter: saturate(180%) blur(14px);
 }
-.stButton button { border-radius: 12px; font-weight: 600; min-height: 2.9rem; }
 
-.hero {
-  position: relative; overflow: hidden; border-radius: 22px; padding: 2.2rem 2.4rem 2rem;
-  background: radial-gradient(1200px 400px at 85% -20%, rgba(20,184,166,.45), transparent 60%),
-              linear-gradient(135deg, #062A27 0%, #0B3D38 55%, #0F766E 100%);
-  color: #ECFDF8; margin-bottom: 1.4rem;
+/* Buttons: pills */
+.stButton button {
+  border-radius: 999px; font-weight: 600; min-height: 2.9rem;
+  transition: transform .15s var(--ease), box-shadow .2s var(--ease), background-color .2s var(--ease);
 }
-.hero .eyebrow { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
-.hero h1 { color: #FFFFFF; font-size: 2.6rem; line-height: 1.1; margin: .35rem 0 .6rem; padding: 0; }
-.hero p { color: #CFEDE7; font-size: 1.05rem; max-width: 680px; margin: 0; }
-.hero .chips { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
-.hero .chip {
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
-  border-radius: 12px; padding: .55rem .9rem; min-width: 120px;
-}
-.hero .chip b { display: block; font-size: 1.35rem; color: #FFFFFF; font-variant-numeric: tabular-nums; }
-.hero .chip span { font-size: .78rem; color: #BFE3DC; }
-.hero svg.deco { position: absolute; right: -30px; bottom: -40px; opacity: .14; }
+.stButton button[kind="primary"] { background: var(--ink); border-color: var(--ink); color: #F5F5F7; }
+.stButton button[kind="primary"]:hover { background: #000; box-shadow: var(--drop-hover); }
+.stButton button[kind="secondary"] { background: rgba(255,255,255,.85); border-color: var(--hair); }
+.stButton button[kind="secondary"]:hover { border-color: var(--ink); color: var(--ink); }
+.stButton button:active { transform: scale(.98); }
+.st-key-predict button { min-height: 3.4rem; font-size: 1.05rem; }
 
 .kpi {
-  background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.1rem;
+  background: rgba(255,255,255,.85); border: 1px solid var(--hair); border-radius: 20px;
+  padding: 1rem 1.15rem; box-shadow: var(--drop); height: 100%;
 }
-.kpi .label { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.kpi .value { font-size: 1.7rem; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kpi .label { font-size: .8rem; color: var(--muted); }
+.kpi .value { font-family: var(--display); font-size: 1.9rem; font-weight: 700; color: var(--ink);
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.2; }
 .kpi .sub { font-size: .85rem; color: var(--muted); }
 
 .placeholder {
-  border: 2px dashed #C9D6D3; border-radius: 16px; padding: 1.6rem 1.2rem; text-align: center;
-  color: var(--muted); background: #FFFFFF;
+  border: 1.5px dashed rgba(0,0,0,.18); border-radius: 18px; padding: 1.6rem 1.2rem; text-align: center;
+  color: var(--muted); background: rgba(255,255,255,.6);
 }
 .placeholder .big { font-size: 2rem; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .gauge-arc { animation: grow .7s cubic-bezier(.2,.8,.2,1) both; }
+  .gauge-arc { animation: grow .8s var(--ease) both; }
   @keyframes grow { from { stroke-dashoffset: var(--full); } }
+  .reveal { animation: rise .5s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+}
+@media (max-width: 640px) {
+  .hero { padding-top: 1rem; }
+  .hero .stats { gap: 1.2rem; }
+  .st-key-result_panel { position: static; }
+  .blob { width: 90vw; height: 90vw; }
 }
 </style>
+<div class="blobs" aria-hidden="true">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="blob b4"></div><div class="blob b5"></div>
+</div>
 """
-
-DECO = (
-    '<svg class="deco" width="320" height="220" viewBox="0 0 320 220" aria-hidden="true">'
-    '<g fill="#FFFFFF">'
-    + "".join(
-        f'<rect x="{20 + i * 42}" y="{200 - h}" width="28" height="{h}" rx="6"/>'
-        for i, h in enumerate([50, 80, 65, 120, 150, 110, 190])
-    )
-    + "</g></svg>"
-)
 
 
 def inject_css() -> None:
@@ -98,23 +156,22 @@ def inject_css() -> None:
 
 
 def hero(metrics: dict, rows: int) -> None:
-    chips = [
+    stats = [
         (f"{rows:,}", "past marketing calls"),
         (f"{metrics['base_rate_yes']:.1%}", "said yes"),
-        ("16", "features, no call length"),
-        (f"{metrics['roc_auc']:.2f}", "ROC-AUC on test set"),
+        (f"{metrics['accuracy']:.1%}", "accuracy on test set"),
+        (f"{metrics['roc_auc']:.2f}", "ROC-AUC"),
     ]
-    chip_html = "".join(
-        f'<div class="chip"><b>{escape(v)}</b><span>{escape(t)}</span></div>' for v, t in chips
+    stat_html = "".join(
+        f'<div class="stat"><b>{escape(v)}</b><span>{escape(t)}</span></div>' for v, t in stats
     )
     st.markdown(
         '<div class="hero">'
-        f"{DECO}"
-        '<div class="eyebrow">Machine learning · Bank marketing</div>'
-        "<h1>Term Deposit Predictor</h1>"
-        "<p>Will this client open a term deposit if the bank calls? Enter the client, "
-        "get the model's answer before the phone rings.</p>"
-        f'<div class="chips">{chip_html}</div>'
+        '<div class="pill"><i></i>Decision tree · Bank Marketing dataset</div>'
+        "<h1>Term Deposit<br><span>Predictor.</span></h1>"
+        "<p>Predicts whether a bank client will <code>subscribe</code> to a term deposit "
+        "if the bank calls them, <code>before</code> the call is made.</p>"
+        f'<div class="stats">{stat_html}</div>'
         "</div>",
         unsafe_allow_html=True,
     )
@@ -131,23 +188,24 @@ def kpi(col, label: str, value: str, sub: str = "") -> None:
 
 def gauge(prob: float, base_rate: float, color: str) -> str:
     """Ring chart with the probability in the middle and a tick at the base rate."""
-    r, c = 62, 80
-    full = 2 * 3.14159 * r
+    r, c = 58, 74
+    full = 2 * math.pi * r
     dash = full * prob
     angle = 2 * math.pi * base_rate - math.pi / 2
-    tx1, ty1 = c + (r - 13) * math.cos(angle), c + (r - 13) * math.sin(angle)
-    tx2, ty2 = c + (r + 13) * math.cos(angle), c + (r + 13) * math.sin(angle)
+    tx1, ty1 = c + (r - 12) * math.cos(angle), c + (r - 12) * math.sin(angle)
+    tx2, ty2 = c + (r + 12) * math.cos(angle), c + (r + 12) * math.sin(angle)
     return (
-        f'<svg width="132" height="132" viewBox="0 0 160 160" role="img" '
+        f'<svg width="148" height="148" viewBox="0 0 148 148" role="img" '
         f'aria-label="Chance of subscribing {prob:.0%}, average client {base_rate:.1%}">'
-        f'<circle cx="{c}" cy="{c}" r="{r}" fill="none" stroke="#FFFFFF" stroke-width="16"/>'
+        f'<circle cx="{c}" cy="{c}" r="{r}" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="14"/>'
         f'<circle class="gauge-arc" cx="{c}" cy="{c}" r="{r}" fill="none" stroke="{color}" '
-        f'stroke-width="16" stroke-linecap="round" stroke-dasharray="{dash:.1f} {full:.1f}" '
+        f'stroke-width="14" stroke-linecap="round" stroke-dasharray="{dash:.1f} {full:.1f}" '
         f'style="--full:{dash:.1f}" transform="rotate(-90 {c} {c})"/>'
         f'<line x1="{tx1:.1f}" y1="{ty1:.1f}" x2="{tx2:.1f}" y2="{ty2:.1f}" '
         f'stroke="{INK}" stroke-width="3" stroke-linecap="round"/>'
-        f'<text x="{c}" y="{c + 4}" text-anchor="middle" font-size="30" font-weight="800" '
-        f'fill="{INK}" style="font-variant-numeric:tabular-nums">{prob:.0%}</text>'
-        f'<text x="{c}" y="{c + 24}" text-anchor="middle" font-size="11" fill="{MUTED}">'
+        f'<text x="{c}" y="{c + 6}" text-anchor="middle" font-size="30" font-weight="700" '
+        f'font-family="Satoshi, Inter, sans-serif" fill="{INK}" '
+        f'style="font-variant-numeric:tabular-nums">{prob:.0%}</text>'
+        f'<text x="{c}" y="{c + 25}" text-anchor="middle" font-size="11" fill="{MUTED}">'
         "chance</text></svg>"
     )

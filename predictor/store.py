@@ -8,11 +8,12 @@ import streamlit as st
 
 from predictor.data import INFO_PATH, MODEL_PATH, load_raw
 
-TEAL = "#0F766E"
-RED = "#B42318"
-GREY = "#94A3B8"
-INK = "#0B1F1D"
-MUTED = "#5B6B68"
+TEAL = "#114681"   # irbisa brand blue: main chart colour
+MINT = "#00663F"   # "will subscribe"
+RED = "#A11212"    # "will not subscribe"
+GREY = "#C7C7CC"
+INK = "#1D1D1F"
+MUTED = "#6E6E75"
 
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun",
           "jul", "aug", "sep", "oct", "nov", "dec"]

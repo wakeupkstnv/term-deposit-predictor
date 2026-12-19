@@ -3,7 +3,7 @@
 import pandas as pd
 import streamlit as st
 
-from predictor.store import (MONTH_NAMES, MONTHS, RED, TEAL, load_info,
+from predictor.store import (MINT, MONTH_NAMES, MONTHS, RED, load_info,
                              load_model, pretty)
 from predictor.ui import gauge
 
@@ -30,25 +30,28 @@ def load_example(name: str) -> None:
 
 def result_card(will_subscribe: bool, prob: float, base_rate: float) -> str:
     if will_subscribe:
-        color, verdict, advice = TEAL, "Will subscribe", "Good candidate for a call."
+        color, verdict, advice = MINT, "Will subscribe", "Good candidate for a call."
     else:
         color, verdict, advice = RED, "Will not subscribe", "Low priority for this campaign."
     lift = prob / base_rate if base_rate else 0
     return (
-        '<div aria-live="polite" style="background:#FFFFFF;border-radius:16px;padding:1.2rem 1.3rem;'
-        f'border-top:5px solid {color};box-shadow:0 1px 3px rgba(11,31,29,.08)">'
-        '<div style="font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;'
-        'color:#5B6B68">Prediction</div>'
-        f'<div style="font-size:1.7rem;font-weight:800;line-height:1.2;color:{color}">{verdict}</div>'
-        f'<div style="color:#33423F;margin:0.15rem 0 0.6rem">{advice}</div>'
+        '<div class="reveal" aria-live="polite" style="background:#FFFFFF;border-radius:20px;'
+        'padding:1.2rem 1.3rem;border:1px solid rgba(0,0,0,.08);'
+        'box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)">'
+        f'<div style="display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;color:{color};'
+        f'background:{color}14;border-radius:999px;padding:.2rem .7rem;font-weight:600">'
+        f'<span style="width:7px;height:7px;border-radius:50%;background:{color}"></span>Prediction</div>'
+        f'<div style="font-family:Satoshi,Inter,sans-serif;font-size:2rem;font-weight:700;'
+        f'letter-spacing:-0.02em;line-height:1.15;margin-top:.5rem;color:{color}">{verdict}</div>'
+        f'<div style="color:#3A3A3F;margin:0.15rem 0 0.6rem">{advice}</div>'
         '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">'
         f'{gauge(prob, base_rate, color)}'
         '<div style="flex:1;min-width:110px">'
         '<div style="font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;'
-        'color:#5B6B68">Chance of subscribing</div>'
-        f'<div class="num" style="font-size:1.5rem;font-weight:800;color:#0B1F1D">{lift:.1f}×</div>'
-        '<div style="font-size:0.9rem;color:#33423F">the average client</div>'
-        '<div style="font-size:0.8rem;color:#5B6B68;margin-top:0.35rem">'
+        'color:#6E6E75">Chance of subscribing</div>'
+        f'<div class="num" style="font-size:1.5rem;font-weight:800;color:#1D1D1F">{lift:.1f}×</div>'
+        '<div style="font-size:0.9rem;color:#3A3A3F">the average client</div>'
+        '<div style="font-size:0.8rem;color:#6E6E75;margin-top:0.35rem">'
         f'Black tick on the ring: average client, {base_rate:.1%} subscribe.</div>'
         '</div></div></div>'
     )

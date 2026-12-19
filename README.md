@@ -5,11 +5,11 @@
 **Will this bank client open a term deposit if we call them?**
 A Streamlit app that answers *before* the phone rings.
 
-![Python](https://img.shields.io/badge/Python-3.13-0F766E?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.68-0F766E?logo=streamlit&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-0F766E?logo=scikitlearn&logoColor=white)
-![uv](https://img.shields.io/badge/deps-uv-0B1F1D)
-![Tests](https://img.shields.io/badge/tests-pytest-0B1F1D?logo=pytest&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.13-1D1D1F?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.68-1D1D1F?logo=streamlit&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.10-1D1D1F?logo=scikitlearn&logoColor=white)
+![uv](https://img.shields.io/badge/deps-uv-6E6E75)
+![Tests](https://img.shields.io/badge/tests-pytest-6E6E75?logo=pytest&logoColor=white)
 
 Final project for *Introduction to Machine Learning*, Group 37.
 
@@ -42,9 +42,12 @@ promising clients first.
 
 ## 📸 Screenshots
 
-| Our data | Guess game |
-|:---:|:---:|
-| <img src="docs/screenshots/charts.png" alt="Our data tab: KPI cards and a grid of charts" width="440"> | <img src="docs/screenshots/game_reveal.png" alt="Guess game tab: scoreboard, client file and the answer" width="440"> |
+| Our data | Guess game | Phone |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/charts.png" alt="Our data tab: KPI cards and a grid of charts" width="340"> | <img src="docs/screenshots/game_reveal.png" alt="Guess game tab: scoreboard, client file and the answer" width="340"> | <img src="docs/screenshots/mobile.png" alt="The app on a phone" width="150"> |
+
+The interface uses a calm "paper" style: light grey page, near-black ink, white glass cards,
+black pill buttons, a large Satoshi headline and soft halftone colour blobs. It works on phones too.
 
 ## 📊 Infographics
 

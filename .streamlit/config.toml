@@ -1,16 +1,16 @@
 [theme]
 base = "light"
-primaryColor = "#0F766E"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F1F5F4"
-textColor = "#0B1F1D"
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
-baseRadius = "0.75rem"
-borderColor = "#E3EAE8"
+primaryColor = "#1D1D1F"
+backgroundColor = "#F2F2F4"
+secondaryBackgroundColor = "#FBFBFC"
+textColor = "#1D1D1F"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+baseRadius = "0.85rem"
+borderColor = "#E2E2E6"
 showWidgetBorder = true
-
-[browser]
-gatherUsageStats = false
 
 [client]
 toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
