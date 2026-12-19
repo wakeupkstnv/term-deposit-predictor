@@ -145,37 +145,54 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
   .st-key-result_panel { position: static; }
   .blob { width: 90vw; height: 90vw; }
 }
-/* Two stone guardians on the sides; they step closer as the page scrolls */
+/* Two stone guardians on the sides. At the top they stand apart; by the end of the
+   page they step in and their raised hands reach over the edge of the content. */
 [data-testid="stMain"] { scroll-timeline: --page block; }
-.statues { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-.statue { position: absolute; bottom: 0; height: min(74vh, 820px); margin: 0;
-  filter: drop-shadow(0 30px 40px rgba(0,0,0,.18)); }
+.statues {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  --edge: calc((100vw - 1160px) / 2 + 80px);   /* where the content starts */
+  --hl: min(68vh, 760px);                        /* left statue height */
+  --hr: calc(var(--hl) * 1.11);                  /* right one: same body height */
+  --reach: 30px;                                 /* how far the hands cover content */
+}
+.statue { position: absolute; bottom: 0; margin: 0; filter: drop-shadow(0 30px 40px rgba(0,0,0,.18)); }
 .statue img { height: 100%; width: auto; display: block; }
-.statue.l { left: -5vw; transform-origin: 0% 100%; }
-.statue.r { right: -5vw; transform-origin: 100% 100%; }
+.statue.l { height: var(--hl); transform-origin: 30% 100%;
+  left: calc(var(--edge) + 34px - var(--hl) * 0.738 * 0.78); }
+.statue.r { height: var(--hr); transform-origin: 70% 100%;
+  left: calc(100vw - var(--edge) - 34px - var(--hr) * 0.631 * 0.05); }
 .statue figcaption {
   position: absolute; transform: translateX(-50%); white-space: nowrap; text-align: center;
   font: 700 11px/1.2 'Satoshi', 'Inter', sans-serif; letter-spacing: .3em; text-transform: uppercase;
   color: rgba(38,36,32,.88); mix-blend-mode: multiply;
   text-shadow: 0 1px 0 rgba(255,255,255,.45), 0 -1px 0 rgba(0,0,0,.35);
 }
-.statue.l figcaption { left: 40%; bottom: 10.5%; }
+.statue.l figcaption { left: 56%; bottom: 10.5%; }
 .statue.r figcaption { left: 38%; bottom: 14.5%; }
+.statue.l { transform: translateX(-7vw) scale(.9); }
+.statue.r { transform: translateX(7vw) scale(.9); }
+/* Front layer: the same statues above the content, cut down to the raised hand */
+.statues.front { z-index: 5; }
+.statues.front .statue { filter: none; }
+.statues.front .statue.l { clip-path: inset(0 0 74% 62%); }
+.statues.front .statue.r { clip-path: inset(0 66% 74% 0); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .statue.l { animation: near-l linear both; animation-timeline: --page; }
     .statue.r { animation: near-r linear both; animation-timeline: --page; }
-    @keyframes near-l { from { transform: translateX(-3vw) scale(.88); opacity: .8; }
-                        to   { transform: translateX(1.5vw) scale(1.06); opacity: 1; } }
-    @keyframes near-r { from { transform: translateX(3vw) scale(.88); opacity: .8; }
-                        to   { transform: translateX(-1.5vw) scale(1.06); opacity: 1; } }
+    @keyframes near-l { from { transform: translateX(-7vw) scale(.9); } to { transform: none; } }
+    @keyframes near-r { from { transform: translateX(7vw) scale(.9); } to { transform: none; } }
   }
 }
-@media (max-width: 1100px) { .statues { display: none; } }
+@media (max-width: 1200px) { .statues { display: none; } }
 </style>
 <div class="statues" aria-hidden="true">
   <figure class="statue l"><img src="app/static/statue_left.webp" alt=""><figcaption>Yerdauit Torekhan</figcaption></figure>
   <figure class="statue r"><img src="app/static/statue_right.webp" alt=""><figcaption>Khaled Mohamed</figcaption></figure>
+</div>
+<div class="statues front" aria-hidden="true">
+  <figure class="statue l"><img src="app/static/statue_left.webp" alt=""></figure>
+  <figure class="statue r"><img src="app/static/statue_right.webp" alt=""></figure>
 </div>
 <div class="blobs" aria-hidden="true">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
