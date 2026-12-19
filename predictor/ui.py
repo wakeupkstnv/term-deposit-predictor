@@ -173,10 +173,13 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
 .statue.l { transform: translateX(-7vw) scale(.9); }
 .statue.r { transform: translateX(7vw) scale(.9); }
 /* Front layer: the same statues above the content, cut down to the raised hand */
+/* soften the straight photo edges on the outer sides */
+.statues:not(.front) .statue.l img { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%); mask-image: linear-gradient(to right, transparent, #000 14%); }
+.statues:not(.front) .statue.r img { -webkit-mask-image: linear-gradient(to left, transparent, #000 14%); mask-image: linear-gradient(to left, transparent, #000 14%); }
 .statues.front { z-index: 5; }
 .statues.front .statue { filter: none; }
-.statues.front .statue.l { clip-path: inset(0 0 74% 62%); }
-.statues.front .statue.r { clip-path: inset(0 66% 74% 0); }
+.statues.front .statue.l { clip-path: ellipse(10% 8.5% at 78% 7.5%); }
+.statues.front .statue.r { clip-path: ellipse(12% 9% at 13% 8.5%); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .statue.l { animation: near-l linear both; animation-timeline: --page; }
