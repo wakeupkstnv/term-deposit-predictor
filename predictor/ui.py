@@ -172,25 +172,12 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
 .statue.r figcaption { left: 38%; bottom: 14.5%; }
 .statue.l { transform: translateX(-7vw) scale(.9); }
 .statue.r { transform: translateX(7vw) scale(.9); }
-/* Front layer: the same statues above the content, cut down to the raised hand */
-/* soften the straight photo edges on the outer sides */
-.statues:not(.front) .statue.l img { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%); mask-image: linear-gradient(to right, transparent, #000 14%); }
-.statues:not(.front) .statue.r img { -webkit-mask-image: linear-gradient(to left, transparent, #000 14%); mask-image: linear-gradient(to left, transparent, #000 14%); }
-.statues.front { z-index: 5; }
-.statues.front .statue { filter: none; }
-.statues.front .statue.l { clip-path: ellipse(10% 8.5% at 78% 7.5%); }
-.statues.front .statue.r { clip-path: ellipse(12% 9% at 13% 8.5%); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .statue.l { animation: near-l linear both; animation-timeline: --page; }
     .statue.r { animation: near-r linear both; animation-timeline: --page; }
     @keyframes near-l { from { transform: translateX(-7vw) scale(.9); opacity: .4; } to { transform: none; opacity: 1; } }
     @keyframes near-r { from { transform: translateX(7vw) scale(.9); opacity: .4; } to { transform: none; opacity: 1; } }
-    /* hands layer fades in from nothing, so the overlap with the back layer never shows */
-    .statues.front .statue.l { animation-name: near-lf; }
-    .statues.front .statue.r { animation-name: near-rf; }
-    @keyframes near-lf { from { transform: translateX(-7vw) scale(.9); opacity: 0; } 60% { opacity: 0; } to { transform: none; opacity: 1; } }
-    @keyframes near-rf { from { transform: translateX(7vw) scale(.9); opacity: 0; } 60% { opacity: 0; } to { transform: none; opacity: 1; } }
   }
 }
 @media (max-width: 1200px) { .statues { display: none; } }
@@ -198,10 +185,6 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
 <div class="statues" aria-hidden="true">
   <figure class="statue l"><img src="app/static/statue_left.webp" alt=""><figcaption>Yerdauit Torekhan</figcaption></figure>
   <figure class="statue r"><img src="app/static/statue_right.webp" alt=""><figcaption>Khaled Mohamed</figcaption></figure>
-</div>
-<div class="statues front" aria-hidden="true">
-  <figure class="statue l"><img src="app/static/statue_left.webp" alt=""></figure>
-  <figure class="statue r"><img src="app/static/statue_right.webp" alt=""></figure>
 </div>
 <div class="blobs" aria-hidden="true">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
