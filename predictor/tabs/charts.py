@@ -1,5 +1,7 @@
 """Tab 2: the charts from our Week 2 and Week 3 notebooks, rebuilt in Altair."""
 
+import re
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -73,9 +75,10 @@ def feature_importances(top: int = 10) -> pd.DataFrame:
 
 
 def section(title: str, chart: alt.Chart, takeaway: str) -> None:
-    with st.container(border=True):
+    key = "card_" + re.sub(r"[^a-z0-9]+", "_", title.lower())
+    with st.container(border=True, key=key):
         st.markdown(f"##### {title}")
-        st.altair_chart(chart, width="stretch")
+        st.altair_chart(chart.configure(background="transparent"), width="stretch")
         st.caption(takeaway)
 
 
@@ -127,7 +130,7 @@ def render() -> None:
             y=alt.Y("job:N", title=None, sort="-x"),
             tooltip=["job", alt.Tooltip("rate:Q", format=".1%", title="subscribed"),
                      alt.Tooltip("clients:Q", format=",")],
-        ).properties(height=360),
+        ).properties(height=330),
         "About 29% of students and 23% of retired clients subscribed, against "
         "about 7% of blue-collar workers.",
     ))
@@ -141,7 +144,7 @@ def render() -> None:
             y=alt.Y("rate:Q", title="Subscribed", axis=alt.Axis(format="%")),
             tooltip=["poutcome", alt.Tooltip("rate:Q", format=".1%", title="subscribed"),
                      alt.Tooltip("clients:Q", format=",")],
-        ).properties(height=HEIGHT),
+        ).properties(height=330),
         "About 65% of clients who bought last time subscribed again, against "
         "about 13% of those who refused.",
     ))
@@ -161,7 +164,7 @@ def render() -> None:
                 y="q1:Q", y2="q3:Q",
                 color=alt.Color("subscribed:N", scale=YES_NO_COLOURS, legend=None))
             + base.mark_tick(color="white", size=90, thickness=3).encode(y="median:Q")
-        ).properties(height=HEIGHT),
+        ).properties(height=330),
         "The median balance is about 700 for subscribers and about 400 for the "
         "rest, but the boxes overlap: balance alone does not separate them.",
     ))
@@ -181,7 +184,7 @@ def render() -> None:
             + heat.mark_text(fontSize=11).encode(
                 text="label:N",
                 color=alt.condition("abs(datum.corr) > 0.6", alt.value("white"), alt.value("#12211F")))
-        ).properties(height=380),
+        ).properties(height=330),
         "The strongest link is between pdays and previous (0.45): both describe "
         "past contacts. Everything else is weak.",
     ))

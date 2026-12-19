@@ -44,16 +44,18 @@ def result_card(will_subscribe: bool, prob: float, base_rate: float) -> str:
         f'<div style="font-family:Satoshi,Inter,sans-serif;font-size:2rem;font-weight:700;'
         f'letter-spacing:-0.02em;line-height:1.15;margin-top:.5rem;color:{color}">{verdict}</div>'
         f'<div style="color:#3A3A3F;margin:0.15rem 0 0.6rem">{advice}</div>'
-        '<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">'
+        '<div style="display:flex;align-items:center;gap:.9rem;flex-wrap:wrap">'
         f'{gauge(prob, base_rate, color)}'
-        '<div style="flex:1;min-width:110px">'
-        '<div style="font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;'
-        'color:#6E6E75">Chance of subscribing</div>'
-        f'<div class="num" style="font-size:1.5rem;font-weight:800;color:#1D1D1F">{lift:.1f}×</div>'
-        '<div style="font-size:0.9rem;color:#3A3A3F">the average client</div>'
-        '<div style="font-size:0.8rem;color:#6E6E75;margin-top:0.35rem">'
-        f'Black tick on the ring: average client, {base_rate:.1%} subscribe.</div>'
-        '</div></div></div>'
+        '<div style="flex:1 1 90px;min-width:0">'
+        '<div style="font-size:.78rem;color:#6E6E75">Chance of subscribing</div>'
+        f'<div class="num" style="font-family:Satoshi,Inter,sans-serif;font-size:2rem;'
+        f'font-weight:700;color:#1D1D1F;line-height:1.1">{lift:.1f}×</div>'
+        '<div style="font-size:.9rem;color:#3A3A3F;margin-top:.25rem">'
+        "the average client&#39;s chance</div>"
+        '</div></div>'
+        '<div style="font-size:.8rem;color:#6E6E75;margin-top:.6rem">'
+        f'Black tick on the ring = average client ({base_rate:.1%} subscribe).</div>'
+        '</div>'
     )
 
 
@@ -76,40 +78,47 @@ def render() -> None:
         for col, name, icon in zip((ex1, ex2), EXAMPLES, (":material/person:", ":material/replay:")):
             col.button(name, on_click=load_example, args=(name,), icon=icon, width="stretch")
 
-        with st.container(border=True):
+        # One st.columns per row, so on a phone the fields stack in reading order
+        def row(n: int = 2):
+            return st.columns(n)
+
+        with st.container(border=True, key="card_client"):
             st.subheader(":material/badge: Client", anchor=False)
-            c1, c2 = st.columns(2)
+            c1, c2 = row()
             c1.slider("Age", nums["age"]["min"], nums["age"]["max"], key="age")
             c2.selectbox("Job", cats["job"], format_func=pretty, key="job")
+            c1, c2 = row()
             c1.selectbox("Marital status", cats["marital"], format_func=pretty, key="marital")
             c2.selectbox("Education", cats["education"], format_func=pretty, key="education")
-            c1.number_input("Account balance (EUR)", nums["balance"]["min"], nums["balance"]["max"],
-                            step=100, key="balance", help="Average yearly balance. Can be negative.")
+            c1, c2 = row()
+            c1.number_input("Account balance (EUR)", step=100, key="balance",
+                            help="Average yearly balance. Can be negative.")
             c2.radio("Has credit in default?", ["no", "yes"], format_func=pretty,
                      horizontal=True, key="default")
+            c1, c2 = row()
             c1.radio("Has a housing loan?", ["no", "yes"], format_func=pretty,
                      horizontal=True, key="housing")
             c2.radio("Has a personal loan?", ["no", "yes"], format_func=pretty,
                      horizontal=True, key="loan")
 
-        with st.container(border=True):
+        with st.container(border=True, key="card_campaign"):
             st.subheader(":material/call: This campaign", anchor=False)
-            c1, c2 = st.columns(2)
+            c1, c2 = row()
             c1.selectbox("How the client is contacted", cats["contact"], format_func=pretty,
                          key="contact")
-            c2.number_input("Calls to this client so far", nums["campaign"]["min"],
-                            nums["campaign"]["max"], key="campaign",
+            c2.number_input("Calls to this client so far", min_value=1, step=1, key="campaign",
                             help="Number of contacts during this campaign, including this one.")
+            c1, c2 = row()
             c1.selectbox("Month of the call", MONTHS, format_func=MONTH_NAMES.get, key="month")
             c2.slider("Day of the month", 1, 31, key="day")
 
-        with st.container(border=True):
+        with st.container(border=True, key="card_history"):
             st.subheader(":material/history: Previous campaign", anchor=False)
             st.toggle("The bank contacted this client in an earlier campaign", key="contacted_before")
             if st.session_state.contacted_before:
-                c1, c2, c3 = st.columns(3)
-                c1.number_input("Earlier contacts", 1, nums["previous"]["max"], key="previous")
-                c2.number_input("Days since last contact", 1, nums["pdays"]["max"], key="pdays")
+                c1, c2, c3 = row(3)
+                c1.number_input("Earlier contacts", min_value=1, step=1, key="previous")
+                c2.number_input("Days since last contact", min_value=1, step=1, key="pdays")
                 c3.selectbox("Result of that campaign", ["failure", "other", "success"],
                              format_func=pretty, key="poutcome",
                              help="Success means the client bought the product offered last time.")
@@ -118,9 +127,11 @@ def render() -> None:
 
     with side, st.container(key="result_panel"):
         st.markdown("#### :material/insights: Model answer")
-        clicked = st.button("Predict", type="primary", width="stretch", key="predict",
-                            icon=":material/bolt:")
-        if clicked:
+        if st.button("Predict", type="primary", width="stretch", key="predict",
+                     icon=":material/bolt:"):
+            st.session_state.has_predicted = True
+        # Once asked, the answer stays and follows every change in the form
+        if st.session_state.get("has_predicted"):
             s = st.session_state
             if s.contacted_before:
                 previous, pdays, poutcome = s.previous, s.pdays, s.poutcome
@@ -139,6 +150,7 @@ def render() -> None:
             will_subscribe = bool(model.predict(row)[0])
             st.markdown(result_card(will_subscribe, prob, metrics["base_rate_yes"]),
                         unsafe_allow_html=True)
+            st.caption("The answer updates as you change the client.")
         else:
             st.markdown(
                 '<div class="placeholder"><div class="big" aria-hidden="true">📞</div>'
@@ -154,13 +166,17 @@ def render() -> None:
                 "tested on the other 20%. The length of the call is not used, because it "
                 "is unknown before the call is made."
             )
-            m1, m2, m3 = st.columns(3)
-            m1.metric("Accuracy", metrics["accuracy"])
-            m2.metric("Precision", metrics["precision_yes"])
-            m3.metric("Recall", metrics["recall_yes"])
-            m4, m5, _ = st.columns(3)
-            m4.metric("F1", metrics["f1_yes"])
-            m5.metric("ROC-AUC", metrics["roc_auc"])
+            cells = "".join(
+                f'<div><div style="font-size:.78rem;color:#6E6E75">{name}</div>'
+                f'<div class="num" style="font-size:1.35rem;font-weight:700">{value:.3f}</div></div>'
+                for name, value in [("Accuracy", metrics["accuracy"]),
+                                    ("Precision", metrics["precision_yes"]),
+                                    ("Recall", metrics["recall_yes"]), ("F1", metrics["f1_yes"]),
+                                    ("ROC-AUC", metrics["roc_auc"])]
+            )
+            st.markdown('<div style="display:grid;grid-template-columns:repeat(auto-fit,'
+                        f'minmax(90px,1fr));gap:.8rem;margin:.4rem 0 .6rem">{cells}</div>',
+                        unsafe_allow_html=True)
             st.caption(
                 "Precision, recall and F1 are for clients who subscribed. Only 11.7% of "
                 "clients subscribe, so the model misses many of them, and its "

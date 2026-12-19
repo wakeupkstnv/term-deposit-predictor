@@ -70,3 +70,12 @@ def test_game_round_updates_score_and_moves_on():
     click(at, "game_reset")
     assert at.session_state.game_rounds == 0
     assert first is not None
+
+
+def test_answer_stays_and_follows_field_changes():
+    at = run_app()
+    prediction(at)
+    at.number_input(key="balance").set_value(250000).run()
+    assert not at.exception
+    assert at.session_state.balance == 250000
+    assert any("Chance of subscribing" in m.value for m in at.markdown)

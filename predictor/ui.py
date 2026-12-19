@@ -67,7 +67,9 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
 .hero h1, .hero h1 span { color: var(--ink) !important; }
 .hero h1 span span { color: #8A8A91 !important; }
 .hero [data-testid="stHeaderActionElements"] { display: none; }
-[data-testid="stTabs"] [role="tablist"] > div:not([role="tab"]) { display: none !important; }
+[data-testid="stTabs"] [role="tab"] > div:nth-child(2) { display: none !important; }
+/* No heading anchor links, no theme switcher that would break the fixed palette */
+[data-testid="stHeaderActionElements"], [data-testid="stMainMenu"] { display: none !important; }
 .hero p { color: var(--ink-2); font-size: 1.15rem; line-height: 1.6; max-width: 640px; margin: 0 auto; }
 .hero .stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 2.4rem; margin-top: 1.8rem; }
 .hero .stat b { display: block; font-family: var(--display); font-size: 1.7rem; font-weight: 700;
@@ -93,10 +95,10 @@ h1, h2, h3, h4, h5 { font-family: var(--display) !important; font-weight: 700 !i
 [data-testid="stTabs"] [role="tab"]::after { display: none !important; }
 
 /* Cards */
-[data-testid="stVerticalBlockBorderWrapper"] {
-  background: rgba(255,255,255,.82); border: 1px solid var(--hair) !important;
+[class*="st-key-card_"] {
+  background: rgba(255,255,255,.94); border: 1px solid var(--hair) !important;
   border-radius: 22px !important; box-shadow: var(--drop);
-  backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px); padding: 1.1rem 1.2rem 1rem !important;
 }
 .st-key-result_panel {
   position: sticky; top: 1rem; background: rgba(255,255,255,.88); border-radius: 24px;
@@ -195,7 +197,7 @@ def gauge(prob: float, base_rate: float, color: str) -> str:
     tx1, ty1 = c + (r - 12) * math.cos(angle), c + (r - 12) * math.sin(angle)
     tx2, ty2 = c + (r + 12) * math.cos(angle), c + (r + 12) * math.sin(angle)
     return (
-        f'<svg width="148" height="148" viewBox="0 0 148 148" role="img" '
+        f'<svg width="132" height="132" viewBox="0 0 148 148" role="img" '
         f'aria-label="Chance of subscribing {prob:.0%}, average client {base_rate:.1%}">'
         f'<circle cx="{c}" cy="{c}" r="{r}" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="14"/>'
         f'<circle class="gauge-arc" cx="{c}" cy="{c}" r="{r}" fill="none" stroke="{color}" '
